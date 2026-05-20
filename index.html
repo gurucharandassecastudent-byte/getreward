@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exclusive Rewards | Premium Spin System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-color: #050409;
+      --accent-purple: #7c3aed;
+      --accent-purple-glow: rgba(124, 58, 237, 0.4);
+      --glass-bg: rgba(255, 255, 255, 0.02);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(124, 58, 237, 0.15) 0%, transparent 40%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient drifting particles for premium atmosphere */
+    .bg-particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: rgba(124, 58, 237, 0.3);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: floatUp 8s infinite linear;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(100vh) scale(1); opacity: 0; }
+      50% { opacity: 0.8; }
+      100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+    }
+
+    /* Layout Wrapper */
+    .landing-wrapper {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 4rem;
+      width: 100%;
+      max-width: 1200px;
+      padding: 40px 24px;
+      z-index: 10;
+    }
+
+    @media (max-width: 968px) {
+      .landing-wrapper {
+        flex-direction: column;
+        gap: 2.5rem;
+        text-align: center;
+        padding: 24px 16px;
+      }
+    }
+
+    /* High Conversion Copywriting Column */
+    .content-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      max-width: 500px;
+    }
+
+    .badge {
+      align-self: flex-start;
+      background: rgba(124, 58, 237, 0.1);
+      border: 1px solid rgba(124, 58, 237, 0.3);
+      color: #a78bfa;
+      padding: 6px 16px;
+      border-radius: 100px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    @media (max-width: 968px) {
+      .badge {
+        align-self: center;
+      }
+    }
+
+    .content-col h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.04em;
+      background: linear-gradient(135deg, #ffffff 40%, #c4b5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    @media (max-width: 480px) {
+      .content-col h1 {
+        font-size: 2.25rem;
+      }
+    }
+
+    .content-col p {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .trust-badges {
+      display: flex;
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 968px) {
+      .trust-badges {
+        justify-content: center;
+      }
+    }
+
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .trust-item svg {
+      width: 18px;
+      height: 18px;
+      fill: #8b5cf6;
+    }
+
+    /* Interactive Wheel Column */
+    .wheel-col {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wheel-outer-wrapper {
+      position: relative;
+      width: 400px;
+      height: 400px;
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (max-width: 440px) {
+      .wheel-outer-wrapper {
+        width: 320px;
+        height: 320px;
+      }
+    }
+
+    /* Static Metallic Center Pin Pointer - No Wiggle/Motion permitted */
+    .pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      height: 42px;
+      z-index: 30;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.5));
+    }
+
+    #wheelCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      z-index: 2;
+      box-shadow: 
+        0 0 0 8px rgba(255, 255, 255, 0.02),
+        0 25px 60px rgba(0, 0, 0, 0.85);
+      will-change: transform, filter;
+    }
+
+    /* Center Chrome/Obsidian Spin Cap */
+    .spin-button {
+      position: absolute;
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #1d182b 0%, #0a0810 100%);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 
+        0 10px 24px rgba(0,0,0,0.8), 
+        inset 0 2px 5px rgba(255,255,255,0.15);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 20;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      user-select: none;
+    }
+
+    .spin-button::after {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+
+    .spin-button:hover {
+      transform: translate(-50%, -50%) scale(1.08);
+      border-color: rgba(139, 92, 246, 0.4);
+      box-shadow: 
+        0 12px 28px rgba(139, 92, 246, 0.25), 
+        inset 0 2px 6px rgba(255,255,255,0.25);
+    }
+
+    .spin-button:active {
+      transform: translate(-50%, -50%) scale(0.94);
+    }
+
+    .spin-button-text {
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #ffffff;
+      text-transform: uppercase;
+    }
+
+    .spin-button.disabled {
+      pointer-events: none;
+      opacity: 0.6;
+    }
+
+    /* iOS-grade Elastic Modal Pop-Up */
+    .success-card {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -45%) scale(0.9);
+      width: 90%;
+      max-width: 380px;
+      background: linear-gradient(135deg, rgba(20, 16, 32, 0.95) 0%, rgba(9, 6, 15, 0.99) 100%);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 2.2rem;
+      text-align: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 
+        0 40px 80px rgba(0, 0, 0, 0.95), 
+        0 0 50px rgba(139, 92, 246, 0.15);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.2);
+    }
+
+    .success-card.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .success-title {
+      font-size: 1.7rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 30%, #c4b5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .success-subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 1.6rem;
+      line-height: 1.5;
+    }
+
+    .coupon-container {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px dashed rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .coupon-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .coupon-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .coupon-code {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #a78bfa;
+      letter-spacing: 0.05em;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: #8b5cf6;
+      border-color: #a78bfa;
+    }
+
+    .action-button {
+      width: 100%;
+      background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+      color: #ffffff;
+      border: none;
+      padding: 0.95rem 1.5rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.35);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .action-button:hover {
+      background: linear-gradient(135deg, #9333ea 0%, #7c3aed 100%);
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.55);
+      transform: translateY(-1px);
+    }
+
+    /* Laser Scanner QR Card */
+    .qr-card {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      opacity: 0;
+      transform: scale(0.9) translateY(15px);
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      height: 0;
+      overflow: hidden;
+    }
+
+    .qr-card.reveal {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      height: auto;
+      overflow: visible;
+    }
+
+    .qr-holder {
+      width: 130px;
+      height: 130px;
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 12px;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .qr-scanner-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(139, 92, 246, 0.8);
+      box-shadow: 0 0 8px rgba(139, 92, 246, 1);
+      animation: scan 2.2s linear infinite;
+    }
+
+    @keyframes scan {
+      0% { top: 0%; }
+      50% { top: 100%; }
+      100% { top: 0%; }
+    }
+
+    /* Screen Shake effect on Win deceleration hit */
+    @keyframes impactShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-4px, 4px) rotate(-1deg); }
+      40% { transform: translate(4px, -4px) rotate(1deg); }
+      60% { transform: translate(-2px, -2px) rotate(-0.5deg); }
+      80% { transform: translate(2px, 2px) rotate(0.5deg); }
+    }
+
+    .shake-active {
+      animation: impactShake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Overlay Screen Dimmer */
+    .backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(4, 3, 7, 0.85);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: opacity 0.4s ease;
+    }
+
+    .backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 105;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Generated background ambient graphics -->
+  <script>
+    for (let i = 0; i < 15; i++) {
+      const particle = document.createElement('div');
+      particle.className = 'bg-particle';
+      particle.style.left = Math.random() * 100 + 'vw';
+      particle.style.animationDelay = Math.random() * 8 + 's';
+      particle.style.animationDuration = 5 + Math.random() * 5 + 's';
+      document.body.appendChild(particle);
+    }
+  </script>
+
+  <div class="landing-wrapper" id="mainContainer">
+    
+    <!-- Copywriting Column -->
+    <div class="content-col">
+      <div class="badge">Limited Offer</div>
+      <h1>Unlock Your Exclusive Deal</h1>
+      <p>Spin our premium reward wheel to claim high-value academic and professional credits. Your dynamic promotional benefit is guaranteed instantly.</p>
+      
+      <div class="trust-badges">
+        <div class="trust-item">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+          100% Free Spin
+        </div>
+        <div class="trust-item">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+          Instant Redeem
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Wheel Column -->
+    <div class="wheel-col">
+      <div class="wheel-outer-wrapper">
+        <!-- Static Top Center Pointer - Strictly Rigid Assembly -->
+        <svg class="pointer" id="wheelPointer" viewBox="0 0 34 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M17 42L34 12H0L17 42Z" fill="url(#metalGrad)" />
+          <path d="M17 0V12" stroke="#fff" stroke-width="2"/>
+          <defs>
+            <linearGradient id="metalGrad" x1="17" y1="12" x2="17" y2="42" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#ffffff"/>
+              <stop offset="1" stop-color="#8b5cf6"/>
+            </linearGradient>
+          </defs>
+        </svg>
+
+        <canvas id="wheelCanvas"></canvas>
+
+        <div class="spin-button" id="spinBtn" onclick="spinWheel()">
+          <span class="spin-button-text">Spin</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="backdrop" id="overlayBackdrop" onclick="closePopup()"></div>
+
+  <!-- Realized Result Spring Card -->
+  <div class="success-card" id="successModal">
+    <h2 class="success-title">You Won 35% OFF 🎉</h2>
+    <p class="success-subtitle">Excellent decision! Your high-conversion promo code is now unlocked and ready for instant checkout.</p>
+    
+    <div class="coupon-container">
+      <span class="coupon-label">Your Coupon Code</span>
+      <div class="coupon-row">
+        <div class="coupon-code" id="couponCode">ARECA_1001</div>
+        <button class="copy-btn" id="copyBtn" onclick="copyCoupon()">Copy</button>
+      </div>
+    </div>
+
+    <button class="action-button" onclick="revealQR()">
+      Get Coupon
+    </button>
+
+    <div class="qr-card" id="qrCard">
+      <div class="qr-holder">
+        <div class="qr-scanner-line"></div>
+        <svg viewBox="0 0 100 100" fill="#0e0b16" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: 100%;">
+          <path d="M0,0 h30 v30 h-30 z M10,10 h10 v10 h-10 z" />
+          <path d="M70,0 h30 v30 h-30 z M80,10 h10 v10 h-10 z" />
+          <path d="M0,70 h30 v30 h-30 z M10,80 h10 v10 h-10 z" />
+          <path d="M40,0 h10 v10 h-10 z M55,5 h10 v10 h-10 z M45,20 h10 v15 h-10 z M5,40 h15 v10 h-15 z M25,40 h10 v10 h-10 z M45,40 h20 v10 h-20 z M80,40 h15 v10 h-15 z M10,55 h10 v10 h-10 z M30,55 h10 v10 h-10 z M50,55 h15 v15 h-15 z M75,55 h10 v10 h-10 z M0,85 h5 v5 h-5 z M40,75 h10 v10 h-10 z M60,80 h10 v10 h-10 z M80,75 h20 v5 h-20 z M85,85 h10 v10 h-10 z" />
+        </svg>
+      </div>
+      <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.4rem;">Scan to redeem instantly</p>
+    </div>
+  </div>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <script>
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new AudioCtx();
+    }
+
+    // High fidelity acoustic clicking engine (Web Audio)
+    function playTick(pitchMultiplier = 1.0) {
+      try {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(450 * pitchMultiplier, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.03);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.03);
+      } catch (e) {}
+    }
+
+    // Programmatic chord chime for winning notification
+    function playWinSound() {
+      try {
+        initAudio();
+        const freqs = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+        freqs.forEach((f, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, audioCtx.currentTime + i * 0.08);
+          gain.gain.setValueAtTime(0.06, audioCtx.currentTime + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.6);
+          osc.start(audioCtx.currentTime + i * 0.08);
+          osc.stop(audioCtx.currentTime + 0.6);
+        });
+      } catch (e) {}
+    }
+
+    // Uniform segments. The target 35% has identical visual priority to keep design completely unbiased.
+    const segments = [
+      { text: "10%", color: "#14111f" },
+      { text: "20%", color: "#1b172a" },
+      { text: "30%", color: "#14111f" },
+      { text: "35%", color: "#1b172a", target: true },
+      { text: "40%", color: "#14111f" },
+      { text: "50%", color: "#1b172a" },
+      { text: "60%", color: "#14111f" },
+      { text: "70%", color: "#1b172a" },
+      { text: "80%", color: "#14111f" },
+      { text: "90%", color: "#1b172a" }
+    ];
+
+    const canvas = document.getElementById('wheelCanvas');
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+
+    function resizeCanvas() {
+      const parentWidth = canvas.parentElement.clientWidth;
+      canvas.width = parentWidth * dpr;
+      canvas.height = parentWidth * dpr;
+      ctx.scale(dpr, dpr);
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    const numSegs = segments.length;
+    const arc = Math.PI * 2 / numSegs;
+
+    // Redraw loop containing Canvas styling upgrades (drop shadows + fine bezel cuts)
+    function drawWheel(rotationAngle = 0, highlightedIndex = null) {
+      const size = canvas.width / dpr;
+      const center = size / 2;
+      const radius = center - 12;
+      
+      ctx.clearRect(0, 0, size, size);
+
+      ctx.save();
+      ctx.translate(center, center);
+      ctx.rotate(rotationAngle);
+
+      for (let i = 0; i < numSegs; i++) {
+        const angle = i * arc;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius - 4, angle, angle + arc);
+        ctx.lineTo(0, 0);
+
+        if (highlightedIndex !== null) {
+          ctx.fillStyle = (i === highlightedIndex) ? "#7c3aed" : "#0a0811";
+        } else {
+          ctx.fillStyle = segments[i].color;
+        }
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.03)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.fillStyle = (highlightedIndex !== null && i !== highlightedIndex) ? "rgba(255,255,255,0.12)" : "#ffffff";
+        ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.rotate(angle + arc / 2);
+        ctx.fillText(segments[i].text, radius - 36, 0);
+        ctx.restore();
+      }
+
+      ctx.beginPath();
+      ctx.arc(0, 0, radius - 2, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    drawWheel(0);
+
+    let isSpinning = false;
+    const spinBtn = document.getElementById('spinBtn');
+
+    function spinWheel() {
+      if (isSpinning) return;
+      isSpinning = true;
+      initAudio();
+      
+      spinBtn.classList.add('disabled');
+
+      const targetIndex = segments.findIndex(s => s.target);
+      const segmentArcDeg = 360 / numSegs;
+
+      const targetCenterAngle = (targetIndex * segmentArcDeg) + (segmentArcDeg / 2);
+      const alignedFinalAngle = 270 - targetCenterAngle;
+
+      const randomVariance = (Math.random() - 0.5) * 22;
+
+      const totalSpins = 7 + Math.floor(Math.random() * 3);
+      const finalAngleRad = ((totalSpins * 360) + alignedFinalAngle + randomVariance) * Math.PI / 180;
+
+      const duration = 3600 + Math.random() * 800;
+      let startTime = null;
+      let lastSegIndex = -1;
+
+      function animate(currentTime) {
+        if (!startTime) startTime = currentTime;
+        const elapsed = currentTime - startTime;
+        const t = Math.min(elapsed / duration, 1);
+
+        // State machine physical dampening curve with overshoot and recoil back to target
+        const easeOutBounce = 1 - Math.exp(-5.5 * t) * Math.cos(2 * Math.PI * t);
+        const currentAngle = finalAngleRad * easeOutBounce;
+
+        // Dynamic motion blur calculation
+        const deltaAngle = (t < 1) ? (finalAngleRad * 5.5 * Math.exp(-5.5 * t) * (Math.cos(2 * Math.PI * t) + 1.14 * Math.sin(2 * Math.PI * t))) : 0;
+        const velocity = Math.abs(deltaAngle);
+        canvas.style.filter = `blur(${Math.min(velocity * 0.18, 7)}px)`;
+
+        drawWheel(currentAngle);
+
+        const currentDegrees = (currentAngle * 180 / Math.PI) % 360;
+        const pointerPosAngle = (270 - currentDegrees + 360) % 360;
+        const currentSegIndex = Math.floor(pointerPosAngle / segmentArcDeg);
+
+        if (currentSegIndex !== lastSegIndex && velocity > 0.05) {
+          playTick(1.0 + (velocity * 0.05));
+          lastSegIndex = currentSegIndex;
+        }
+
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          canvas.style.filter = 'none';
+          drawWheel(finalAngleRad, targetIndex);
+          
+          playWinSound();
+
+          // Action shake at final frame impact
+          const container = document.getElementById('mainContainer');
+          container.classList.add('shake-active');
+          setTimeout(() => container.classList.remove('shake-active'), 500);
+
+          if (navigator.vibrate) {
+            navigator.vibrate([100, 50, 100]);
+          }
+
+          setTimeout(() => {
+            showSuccessCard();
+          }, 600);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    const successModal = document.getElementById('successModal');
+    const overlayBackdrop = document.getElementById('overlayBackdrop');
+
+    function showSuccessCard() {
+      successModal.classList.add('active');
+      overlayBackdrop.classList.add('active');
+      startConfetti();
+    }
+
+    function closePopup() {
+      successModal.classList.remove('active');
+      overlayBackdrop.classList.remove('active');
+      spinBtn.classList.remove('disabled');
+      stopConfetti();
+    }
+
+    function revealQR() {
+      document.getElementById('qrCard').classList.add('reveal');
+    }
+
+    function copyCoupon() {
+      const code = document.getElementById('couponCode').innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        const copyBtn = document.getElementById('copyBtn');
+        copyBtn.innerText = "Copied!";
+        setTimeout(() => copyBtn.innerText = "Copy", 1500);
+      });
+    }
+
+    // Performance Optimized Particle Canvas
+    const confCanvas = document.getElementById('confettiCanvas');
+    const confCtx = confCanvas.getContext('2d');
+    let confettiActive = false;
+    let confettiPieces = [];
+
+    function resizeConf() {
+      confCanvas.width = window.innerWidth;
+      confCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConf);
+
+    class Confetti {
+      constructor() {
+        this.x = Math.random() * confCanvas.width;
+        this.y = Math.random() * -confCanvas.height - 10;
+        this.size = Math.random() * 6 + 6;
+        this.speedX = Math.random() * 4 - 2;
+        this.speedY = Math.random() * 5 + 4;
+        this.color = ['#c4b5fd', '#8b5cf6', '#6d28d9', '#f472b6', '#06b6d4'][Math.floor(Math.random() * 5)];
+        this.rot = Math.random() * 360;
+        this.rotSpeed = Math.random() * 3 - 1.5;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.rot += this.rotSpeed;
+        if (this.y > confCanvas.height) {
+          this.y = -10;
+          this.x = Math.random() * confCanvas.width;
+        }
+      }
+      draw() {
+        confCtx.save();
+        confCtx.translate(this.x, this.y);
+        confCtx.rotate(this.rot * Math.PI / 180);
+        confCtx.fillStyle = this.color;
+        confCtx.fillRect(-this.size/2, -this.size/2, this.size, this.size);
+        confCtx.restore();
+      }
+    }
+
+    function startConfetti() {
+      resizeConf();
+      confettiActive = true;
+      confettiPieces = [];
+      for (let i = 0; i < 80; i++) {
+        confettiPieces.push(new Confetti());
+      }
+      animateConfetti();
+    }
+
+    function stopConfetti() {
+      confettiActive = false;
+      confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+    }
+
+    function animateConfetti() {
+      if (!confettiActive) return;
+      confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+      confettiPieces.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animateConfetti);
+    }
+  </script>
+</body>
+</html>
